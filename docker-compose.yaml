@@ -2,23 +2,27 @@ services:
   order-service-db:
     image: postgres:19
     environment:
-      POSTGRES_DB: orders
-      POSTGRES_USER: order
-      POSTGRES_PASSWORD: order
+      POSTGRES_DB: ${ORDERS_POSTGRES_DB}
+      POSTGRES_USER: ${ORDERS_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${ORDERS_POSTGRES_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
       - order-db-data:/var/lib/postgresql
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U order -d orders" ]
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
       interval: 5s
       timeout: 3s
       retries: 5
 
   order-service:
-    image: order-service:0.1.1
+    image: order-service:0.1.2
     ports:
       - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: ${ORDERS_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${ORDERS_POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${ORDERS_POSTGRES_PASSWORD}
     depends_on:
       order-service-db:
         condition: service_healthy
@@ -26,18 +30,28 @@ services:
   notification-service-db:
     image: postgres:19
     environment:
-      POSTGRES_DB: notifications
-      POSTGRES_USER: notification
-      POSTGRES_PASSWORD: notification
+      POSTGRES_DB: ${NOTIFICATIONS_POSTGRES_DB}
+      POSTGRES_USER: ${NOTIFICATIONS_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${NOTIFICATIONS_POSTGRES_PASSWORD}
     ports:
       - "5433:5432"
     volumes:
       - notification-db-data:/var/lib/postgresql
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U notification -d notifications" ]
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
       interval: 5s
       timeout: 3s
       retries: 5
+
+  objednavky-notification-service:
+    image: objednavky-notification-service:0.1.0
+    environment:
+      DATABASE_URL: ${NOTIFICATIONS_DATASOURCE_URL}
+    ports:
+      - "8000:8000"
+    depends_on:
+      notification-service-db:
+        condition: service_healthy
 
   kafka:
     image: apache/kafka:4.4.0
