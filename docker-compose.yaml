@@ -16,7 +16,8 @@ services:
       retries: 5
 
   order-service:
-    image: order-service:0.1.3
+    image: ghcr.io/martinnesnera00/objednavky-order-service:main
+    pull_policy: always
     ports:
       - "8080:8080"
     environment:
@@ -57,7 +58,8 @@ services:
         condition: service_healthy
 
   objednavky-notification-consumer:
-    image: objednavky-notification-service:0.1.1
+    image: ghcr.io/martinnesnera00/objednavky-notification-service:main
+    pull_policy: always
     environment:
       DATABASE_URL: ${NOTIFICATIONS_DATASOURCE_URL}
       KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
