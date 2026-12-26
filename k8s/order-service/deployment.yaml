@@ -16,7 +16,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: api
-          image: ghcr.io/martinnesnera00/objednavky-order-service:d8d942dae5c0e7c94fd54bc058e9628188eb74df
+          image: ghcr.io/martinnesnera00/objednavky-order-service:d26570847fde421938cde50b75f69890283f5a51
           ports:
             - name: http
               containerPort: 8080

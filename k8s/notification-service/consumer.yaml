@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-consumer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification-consumer
+  template:
+    metadata:
+      labels:
+        app: notification-consumer
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: consumer
+          image: ghcr.io/martinnesnera00/objednavky-notification-service:680ec23343cae202ac3507a6dc796499a4637c32
+          command: ["python", "-m", "app.consumer"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: notification-db
+                  key: DATABASE_URL
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: host.k3d.internal:39092
+            - name: KAFKA_GROUP_ID
+              value: notification-service
+          startupProbe:
+            exec:
+              command: [ "test", "-f", "/tmp/heartbeat" ]
+            periodSeconds: 2
+            failureThreshold: 15
+          livenessProbe:
+            exec:
+              command: [ "sh", "-c", "test $(( $(date +%s) - $(stat -c %Y /tmp/heartbeat) )) -lt 30" ]
+            periodSeconds: 10
+            failureThreshold: 3

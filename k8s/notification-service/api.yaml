@@ -16,7 +16,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: api
-          image: ghcr.io/martinnesnera00/objednavky-notification-service:02a2fee21aeaae532b32ff888737fab813c7b425
+          image: ghcr.io/martinnesnera00/objednavky-notification-service:680ec23343cae202ac3507a6dc796499a4637c32
           ports:
             - containerPort: 8000
           env:
